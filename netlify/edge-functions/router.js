@@ -13,7 +13,9 @@ export default async (request, context) => {
   const referer = request.headers.get("referer") || "";
 
   // 0) Add trailing slash for folder roots (prevents Firefox relative-path breakage)
-  if (path === "/models" || path === "/models/") {
+  //    NOTE: only redirect when the slash is MISSING — redirecting "/models/" to itself is a
+  //    permanent 301 loop (it was, until this fix).
+  if (path === "/models") {
     return Response.redirect(`${url.origin}/models/`, 301);
   }
   const m = path.match(/^\/models\/([^/]+)$/); // e.g. /models/silo2
